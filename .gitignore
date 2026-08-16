@@ -1,0 +1,45 @@
+;;; .gitignore --- Git ignore rules for modular Emacs configuration
+
+;; ==========================================
+;; PERSONAL OVERRIDES (Keep private/ignored)
+;; ==========================================
+personal/*
+!personal/.gitkeep
+
+;; ==========================================
+;; EMACS COMPILED & BYTE-CODE FILES
+;; ==========================================
+;; Ignore compiled Lisp files (.elc)
+*.elc
+
+;; Ignore native compilation cache
+eln-cache/
+native-lisp/
+
+;; ==========================================
+;; BACKUPS, AUTO-SAVES & LOCK FILES
+;; ==========================================
+;; Standard Emacs backup files (ending with ~)
+*~
+#*#
+/.#*
+
+;; Emacs auto-save files
+auto-save-list/
+backups/
+
+;; ==========================================
+;; PACKAGE MANAGER CACHES
+;; ==========================================
+elpa/
+straight/
+var/
+cache/
+
+;; ==========================================
+;; OPERATING SYSTEM JUNK
+;; ==========================================
+.DS_Store
+Thumbs.db
+Desktop.ini
+
