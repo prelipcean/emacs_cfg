@@ -50,13 +50,13 @@
 
   ;; CRITICAL FOR AOSP/LINUX: Prevent inotify limits from crashing Emacs
   (setq lsp-enable-file-watchers nil)
-  
+
   ;; Configure clangd specifically for embedded systems
   (setq lsp-clients-clangd-args
 	'("--header-insertion=never"         ; Prevent clangd from blindly auto-inserting include paths
 	  "--background-index"               ; Build symbol index in the background for instant navigation
 	  "-j=4"                             ; Utilize 4 CPU cores for background parsing performance
-	  "--malloc-trim")))                 ; Prevent clangd from using excessive memory on AOSP         
+	  "--malloc-trim")))                 ; Prevent clangd from using excessive memory on AOSP
 
 ;; ==========================================
 ;; LSP USER INTERFACE (LSP-UI)
@@ -93,6 +93,32 @@
   :hook (after-init . global-flycheck-mode)
   :config
   (setq flycheck-idle-change-delay 0.3))     ; Run background syntax checking smoothly without lag
+
+
+;; ==========================================
+;; PlantUML
+;; ==========================================
+;; Enable plantuml-mode for syntax highlighting
+(use-package plantuml-mode
+  :ensure t
+  :config
+  ;; Strictly define the path to the JAR downloaded in Step 2
+  (setq plantuml-jar-path (expand-file-name "plantuml.jar" user-emacs-directory))
+  (setq org-plantuml-jar-path plantuml-jar-path)
+
+  ;; Force Emacs to use the local JAR file rather than pinging an external API
+  (setq plantuml-default-exec-mode 'jar))
+
+;; Tell org-babel it is allowed to execute PlantUML blocks
+(with-eval-after-load 'org
+  (org-babel-do-load-languages
+   'org-babel-load-languages
+   '((plantuml . t)
+     (C . t)
+     (python . t)))
+
+  ;; Prevent Emacs from asking "Do you want to execute this?" every time you hit C-c C-c
+  (setq org-confirm-babel-evaluate nil))
 
 (provide '03-development)
 ;;; 03-development.el ends here
