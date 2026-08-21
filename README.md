@@ -10,22 +10,26 @@ Emacs packages rely on external system tools and language servers. Install these
 **macOS (Homebrew):**
 
 ```bash
-brew install ripgrep llvm
+brew install ripgrep llvm bear cmake
 brew install --cask font-jetbrains-mono-nerd-font
+# Java is required if you are using PlantUML locally
+brew install graphviz openjdk
 ```
 
 **Arch Linux:**
 
 ```bash
-sudo pacman -S ripgrep clang ttf-jetbrains-mono-nerd
+sudo pacman -S ripgrep clang bear cmake ttf-jetbrains-mono-nerd jre-openjdk graphviz
 ```
 
 **Ubuntu / Debian / WSL:**
 
 ```bash
-sudo apt install ripgrep clangd
+sudo apt install ripgrep clangd bear cmake default-jre graphviz
 # Fonts must be downloaded manually or via a package manager like `getnf`
 ```
+
+_(Note: bear and cmake are required to generate compile_commands.json for bare-metal and Linux C/C++ projects, which clangd requires for parsing)._
 
 ---
 
@@ -52,6 +56,13 @@ Emacs on Windows uses the DirectWrite engine, which often fails to index fonts i
 ---
 
 ## 3. First-Time Boot & Setup Instructions
+
+0. Backup any existing configuration and clone this repository directly into the Emacs configuration directory:
+
+```Bash
+mv ~/.emacs.d ~/.emacs.d.backup
+git clone <repository_url> ~/.emacs.d
+```
 
 1. Place all configuration files inside your `~/.emacs.d/` directory:
 
