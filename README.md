@@ -1,86 +1,107 @@
 # Emacs Modular Configuration Setup
 
-This repository contains a clean, modular Emacs configuration optimized for C/C++ development, embedded systems, and efficient project navigation.
+This repository contains a clean, modular Emacs configuration optimized for C/C++ development, embedded systems (bare-metal and Linux), and efficient project navigation across massive codebases.
 
 ---
 
-## 1. External Dependencies & Icons (macOS)
-Emacs packages often rely on external system tools, custom fonts, and icon packs. Ensure these are installed via Homebrew:
+## 1. External Dependencies
+Emacs packages rely on external system tools and language servers. Install these based on your host operating system:
 
-*   **Ripgrep (for ultra-fast project searching):**
-    ```bash
-    brew install ripgrep
-    ```
-*   **Clangd / LLVM (for C/C++ LSP support):**
-    ```bash
-    brew install llvm
-    ```
-*   **Fonts & Icons (Required for Doom Modeline & UI):**
-    `doom-modeline` requires a patched Nerd Font to display icons correctly. Install a popular coding font (such as JetBrains Mono Nerd Font) using Homebrew fonts:
-    ```bash
-    brew install --cask font-jetbrains-mono-nerd-font
-    ```
-    *(Note: Ensure your Emacs configuration references your installed Nerd Font, e.g., `"JetBrainsMono Nerd Font"`).*
+**macOS (Homebrew):**
+
+```bash
+brew install ripgrep llvm
+brew install --cask font-jetbrains-mono-nerd-font
+```
+
+**Arch Linux:**
+
+```bash
+sudo pacman -S ripgrep clang ttf-jetbrains-mono-nerd
+```
+
+**Ubuntu / Debian / WSL:**
+
+```bash
+sudo apt install ripgrep clangd
+# Fonts must be downloaded manually or via a package manager like `getnf`
+```
 
 ---
 
-## 2. Special Package Setup: All-The-Icons
-Because `doom-modeline` relies heavily on glyphs and icons, you must install the font assets for `all-the-icons` inside Emacs the first time you run it:
+## 2. Font & Icon Configuration (Nerd Icons)
+
+This configuration uses `doom-modeline`, which requires the `nerd-icons` package and specific patched fonts to render Git status, file types, and diagnostics correctly.
+
+### macOS & Linux
 
 1. Open Emacs.
-2. Run the command:
-   * **`M-x all-the-icons-install-fonts`**
-3. Follow any prompts to download and install the required icon fonts into your system.
+2. Run **`M-x nerd-icons-install-fonts`**.
+3. Emacs will automatically download and install `Symbols Nerd Font Mono.ttf` to your local user fonts directory (`~/.local/share/fonts/`).
+
+### Windows (CRITICAL EDGE CASE)
+
+Emacs on Windows uses the DirectWrite engine, which often fails to index fonts installed locally.
+
+1. Run **`M-x nerd-icons-install-fonts`**.
+2. When prompted, Emacs will download the `.ttf` file to a local directory (note the path in the minibuffer).
+3. Open Windows File Explorer and navigate to that `.ttf` file.
+4. **Do not double-click to install.** Right-click the file -> **Show more options** -> **Install for all users**. (Requires Administrator privileges).
+5. Restart Emacs to clear the font cache. If you see hex boxes (e.g., `E632`) instead of icons, the font was not registered system-wide.
 
 ---
 
-## 3. Essential Emacs Commands Reference
-Keep this quick-reference handy for managing packages, reloading configurations, and syncing dependencies inside Emacs:
+## 3. First-Time Boot & Setup Instructions
 
-*   **Reload / Evaluate Current Buffer:**
-    *   `M-x eval-buffer`
-    *   *Use this whenever you edit an individual configuration file (like `02-editor.el`) to apply your changes immediately without restarting.*
-*   **Refresh Package Archives (Sync/Fetch latest metadata):**
-    *   `M-x package-refresh-contents`
-    *   *Run this if Emacs cannot find a package or if package indexes are outdated.*
-*   **Upgrade All Installed Packages:**
-    *   `M-x package-upgrade-all`
-    *   *Keeps all MELPA/GNU packages up to date.*
-*   **Open Package Manager:**
-    *   `M-x list-packages`
-    *   *Opens the graphical package manager where you can manually install, delete, or upgrade packages.*
-*   **Quickly Open init.el:**
-    *   Press **`C-c e`** (as configured in your keybindings) to jump straight to your master initialization file.
+1. Place all configuration files inside your `~/.emacs.d/` directory:
 
----
+```text
+~/.emacs.d/
+├── early-init.el
+├── init.el
+├── README.md
+└── config/
+    ├── 00-packages.el
+    ├── 01-globals.el
+    ├── 02-editor.el
+    ├── 03-development.el
+    └── 04-remote.el
+```
 
-## 4. First-Time Boot & Setup Instructions
-
-1.  Place all your configuration files inside your **`~/.emacs.d/`** directory following this structure:
-    ```text
-    ~/.emacs.d/
-    ├── early-init.el
-    ├── init.el
-    ├── README.md
-    └── config/
-        ├── 00-packages.el
-        ├── 01-globals.el
-        ├── 02-editor.el
-        ├── 03-development.el
-        └── 04-keybindings.el
-    ```
-2.  Launch Emacs.
-3.  **Wait for automatic bootstrap:** On first boot, `use-package` will automatically download all required packages from MELPA and GNU ELPA. Look at the bottom message area; this may take 1–2 minutes depending on your internet connection.
-4.  **Install Icons:** Run `M-x all-the-icons-install-fonts` to ensure modeline icons render correctly.
-5.  **Restart Emacs:** Once packages and fonts finish installing, restart Emacs.
+2. Launch Emacs.
+3. **Wait for automatic bootstrap:** On first boot, `use-package` will download all missing dependencies from MELPA/GNU. This takes 1–2 minutes.
+4. **Install Icons:** Run the font installation steps from Section 2.
+5. **Restart Emacs.**
 
 ---
 
-## 5. Quick Verification
-*   **Search:** Press **`C-c p s r`** inside a project folder to test Ripgrep integration.
-*   **LSP:** Open any `.c` or `.h` file; LSP mode will automatically attach and show breadcrumbs at the top.
-*   **Syntax Checking:** Press **`C-c ! l`** to view Flycheck errors.
+## 4. Tips, Tricks & Known Issues Solved
+
+### The MELPA "Not Found" (HTTP 404) Error
+
+* **The Mechanism:** MELPA is a rolling-release repository. When a package updates, the old `.tar` is deleted from the server. If `use-package` tries to bootstrap a new environment with a stale local package index, it requests deleted files and crashes.
+* **The Fix:** Run `M-x package-refresh-contents` to sync the index, then re-evaluate the buffer or restart. (This configuration includes an auto-refresh hook in `00-packages.el` to prevent this on fresh installs).
+
+### LSP & Massive Codebases (Kernel / AOSP)
+
+* **The Issue:** Running `clangd` on a 30M+ line codebase will freeze Emacs due to garbage collection thrashing and OS file-watcher exhaustion.
+* **The Configuration Fix:** `init.el` raises `gc-cons-threshold` to 100MB and increases `read-process-max`. `03-development.el` sets `lsp-enable-file-watchers` to `nil` to prevent hitting `inotify` limits.
+* **Requirement:** You must generate a `compile_commands.json` file at the root of your project for `clangd` to function.
+
+### TRAMP for Embedded Targets
+
+* **The Issue:** Opening remote files on stripped-down Buildroot/BusyBox targets often hangs indefinitely or corrupts the target's flash memory with backup files.
+* **The Configuration Fix:** `04-remote.el` forces TRAMP to use a `dumb` terminal (bypassing ANSI color prompt parsing bugs) and strictly redirects all remote autosaves to the local `~/.emacs.d/` directory to prevent write-amplification on the target's eMMC/NAND flash.
 
 ---
-*Note: Any harmless native-compiler warnings appearing during the first boot will automatically disappear once byte-compilation finishes.*
 
+## 5. Essential Commands Reference
+
+* **Reload Config:** `M-x eval-buffer` (Applies changes in the current `.el` file instantly).
+* **Upgrade Packages:** `M-x package-upgrade-all`.
+* **Find File in Project:** `C-c p f` (Projectile).
+* **Search Project:** `C-c p s r` (Ripgrep integration).
+* **Git Interface:** `C-x g` (Magit).
+* **Edit Config:** `C-c e` (Jumps directly to `init.el`).
+
+*Note: Harmless native-compiler warnings (`Warning (bytecomp): ...`) may appear during the first boot. You can safely ignore these; they will disappear once Emacs finishes background compilation.*
