@@ -15,7 +15,7 @@
   :config
   (setq catppuccin-flavor 'latte)      ; Set theme flavor
   (load-theme 'catppuccin t)           ; Load Catppuccin theme on start
-  (set-face-attribute 'default nil :family "Menlo" :height 160)) ; Set font family and size (16pt)
+  (set-face-attribute 'default nil :family "JetBrainsMono NF" :height 160)) ; Set font family and size (16pt)
 
 ;; Option B: Doom Themes & Doom One
 ;; (use-package doom-themes
@@ -34,7 +34,9 @@
   (doom-modeline-mode 1)
   :config
   (setq doom-modeline-height 25)
-  (setq doom-modeline-bar-width 3))
+  (setq doom-modeline-bar-width 3)
+  ;; Ensure the modeline explicitly uses the new icon backend
+  (setq doom-modeline-icon t))
 
 ;; ==========================================
 ;; KEYBINDING DISCOVERY (Which-Key)

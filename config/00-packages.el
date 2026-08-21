@@ -20,6 +20,13 @@
 ;; Initialize package structures if not already initialized
 (unless (bound-and-true-p package--initialized)
   (package-initialize))
+  
+;; ==========================================
+;; AUTO-REFRESH PACKAGE CACHE
+;; ==========================================
+;; If the package cache is empty, fetch the latest index before trying to install anything.
+(unless package-archive-contents
+  (package-refresh-contents))
 
 ;; ==========================================
 ;; USE-PACKAGE BOOTSTRAP

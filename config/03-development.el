@@ -44,15 +44,19 @@
 	 (c++-mode . lsp))
   :commands lsp
   :config
-  (setq lsp-idle-delay 0.2)                  ; How quickly LSP reacts to code changes
+  (setq lsp-idle-delay 0.5)                  ; How quickly LSP reacts to code changes
   (setq lsp-enable-symbol-highlighting t)    ; Highlight all occurrences of the symbol under cursor
   (setq lsp-headerline-breadcrumb-enable t)  ; Show file path & enclosing function breadcrumbs at the top
 
+  ;; CRITICAL FOR AOSP/LINUX: Prevent inotify limits from crashing Emacs
+  (setq lsp-enable-file-watchers nil)
+  
   ;; Configure clangd specifically for embedded systems
   (setq lsp-clients-clangd-args
 	'("--header-insertion=never"         ; Prevent clangd from blindly auto-inserting include paths
 	  "--background-index"               ; Build symbol index in the background for instant navigation
-	  "-j=4")))                          ; Utilize 4 CPU cores for background parsing performance
+	  "-j=4"                             ; Utilize 4 CPU cores for background parsing performance
+	  "--malloc-trim")))                 ; Prevent clangd from using excessive memory on AOSP         
 
 ;; ==========================================
 ;; LSP USER INTERFACE (LSP-UI)
@@ -89,19 +93,6 @@
   :hook (after-init . global-flycheck-mode)
   :config
   (setq flycheck-idle-change-delay 0.3))     ; Run background syntax checking smoothly without lag
-
-;; ==========================================
-;; PROJECT FORMATTING STANDARDS
-;; ==========================================
-(use-package editorconfig
-  :config
-  (editorconfig-mode 1))                     ; Automatically respect .editorconfig rules per repository
-
-;; ==========================================
-;; VISUAL ENHANCEMENTS (Rainbow Delimiters)
-;; ==========================================
-(use-package rainbow-delimiters
-  :hook (prog-mode . rainbow-delimiters-mode)) ; Color-code brackets and parentheses based on nesting depth
 
 (provide '03-development)
 ;;; 03-development.el ends here

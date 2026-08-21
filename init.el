@@ -11,9 +11,12 @@
 ;; ==========================================
 ;; 1. STARTUP PERFORMANCE MANAGEMENT
 ;; ==========================================
-;; Reset garbage collection threshold to a sensible size (16MB) after startup completes
 (add-hook 'emacs-startup-hook
-	  (lambda () (setq gc-cons-threshold (* 16 1024 1024))))
+	  (lambda ()
+	  ;; Reset garbage collection threshold to a sensible size (100MB) after startup completes
+	  (setq gc-cons-threshold (* 100 1024 1024))
+	  ;; Increase IPC read size for fast JSON parsing from clangd
+	  (setq read-process-max (* 1024 1024))))
 
 ;; ==========================================
 ;; 2. MODULAR CONFIGURATION LOADING

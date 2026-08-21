@@ -41,6 +41,15 @@
   (setq auto-save-file-name-transforms '((".*" "~/.emacs.d/auto-save-list/" t))) ; Centralize auto-saves
   (setq make-backup-files t)           ; Enable file backups (~ files)
   (setq auto-save-default t))          ; Enable automatic background saving
+  
+  ;; ==========================================
+  ;; WARNING SUPPRESSION
+  ;; ==========================================
+  ;; Prevent non-critical warnings from splitting the window and stealing focus
+  (setq warning-minimum-level :error)
+  
+  ;; Hide the asynchronous native compilation warnings completely 
+  (setq native-comp-async-report-warnings-errors nil)
 
 (provide '01-globals)
 ;;; 01-globals.el ends here
